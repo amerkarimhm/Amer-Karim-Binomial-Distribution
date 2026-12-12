@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Binomial Distribution</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Binomial Distribution</h1>
+  <p>احتمال نجاح k بالضبط، والاحتمالات التراكمية، والمتوسط والتباين، والجدول الكامل للتوزيع</p>
+</header>
+<main>
+
+<section>
+  <h2>1) احتمال نجاح k بالضبط</h2>
+  <div class="grid">
+    <div><label for="n1">عدد المحاولات n</label><input id="n1" value="10"></div>
+    <div><label for="p1">احتمال النجاح p</label><input id="p1" value="0.5"></div>
+    <div><label for="k1">عدد النجاحات k</label><input id="k1" value="5"></div>
+  </div>
+  <button onclick="runExact()">احسب</button>
+  <div id="exactout"></div>
+  <p class="hint">P(X = k) = C(n, k) · p^k · (1 − p)^(n − k)، و C(n, k) هو عدد طرق اختيار k نجاح من n محاولة.</p>
+</section>
+
+<section>
+  <h2>2) مدى من النجاحات، وأصغر k يوصل لاحتمال مطلوب</h2>
+  <div class="grid">
+    <div><label for="n2">عدد المحاولات n</label><input id="n2" value="10"></div>
+    <div><label for="p2">احتمال النجاح p</label><input id="p2" value="0.5"></div>
+    <div><label for="from2">من k</label><input id="from2" value="4"></div>
+    <div><label for="to2">إلى k</label><input id="to2" value="6"></div>
+    <div><label for="t2">احتمال مطلوب</label><input id="t2" value="0.95"></div>
+  </div>
+  <button onclick="runRange()">احسب</button>
+  <div id="rangeout"></div>
+  <p class="hint">P(X ≥ k) = 1 − P(X ≤ k − 1)، وأصغر k هو أول عدد يخلي الاحتمال التراكمي يوصل للاحتمال المطلوب.</p>
+</section>
+
+<section>
+  <h2>3) المتوسط والتباين والانحراف المعياري</h2>
+  <div class="grid">
+    <div><label for="n3">عدد المحاولات n</label><input id="n3" value="20"></div>
+    <div><label for="p3">احتمال النجاح p</label><input id="p3" value="0.3"></div>
+  </div>
+  <button onclick="runSummary()">احسب</button>
+  <div id="sumout"></div>
+  <p class="hint">المتوسط = np، والتباين = np(1 − p)، والانحراف المعياري جذر التباين.</p>
+</section>
+
+<section>
+  <h2>4) جدول التوزيع كامل</h2>
+  <div class="grid">
+    <div><label for="n4">عدد المحاولات n</label><input id="n4" value="6"></div>
+    <div><label for="p4">احتمال النجاح p</label><input id="p4" value="0.1666666667"></div>
+  </div>
+  <button onclick="runTable()">اعرض الجدول</button>
+  <div id="tableout"></div>
+  <p class="hint">مجموع الاحتمالات في الجدول لازم يكون 1 بالضبط، وده أسرع طريقة تتأكد إن الحساب سليم.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Binomial Distribution. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function f(x){
+  if(!isFinite(x)) return '—';
+  var a=Math.abs(x);
+  if(a!==0&&a<1e-6) return x.toExponential(4);
+  return (Math.round(x*1e8)/1e8).toString();
+}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runExact(){
+  try{
+    var n=num('n1'),p=num('p1'),k=num('k1');
+    var pm=BinomialDistribution.pmf(n,p,k);
+    document.getElementById('exactout').innerHTML='<table>'+
+      row('P(X = k)',f(pm))+
+      row('عدد الطرق C(n, k)',String(BinomialDistribution.ways(n,k)))+
+      row('P(X ≤ k)',f(BinomialDistribution.atMost(n,p,k)))+
+      row('P(X ≥ k)',f(BinomialDistribution.atLeast(n,p,k)))+
+      '</table>'+
+      '<p class="big">احتمال <span class="ltr">'+k+'</span> نجاح من <span class="ltr">'+n+'</span> هو <span class="ltr">'+f(pm)+'</span></p>';
+  }catch(e){fail('exactout',e);}
+}
+function runRange(){
+  try{
+    var n=num('n2'),p=num('p2');
+    var part=BinomialDistribution.between(n,p,num('from2'),num('to2'));
+    var kk=BinomialDistribution.smallestK(n,p,num('t2'));
+    document.getElementById('rangeout').innerHTML='<table>'+
+      row('P(من k إلى k)',f(part))+
+      row('P(X ≥ الحد الأدنى)',f(BinomialDistribution.atLeast(n,p,num('from2'))))+
+      row('أصغر k يوصل للاحتمال المطلوب',String(kk))+
+      row('الاحتمال التراكمي عنده',f(BinomialDistribution.atMost(n,p,kk)))+
+      '</table>';
+  }catch(e){fail('rangeout',e);}
+}
+function runSummary(){
+  try{
+    var s=BinomialDistribution.summary(num('n3'),num('p3'));
+    document.getElementById('sumout').innerHTML='<table>'+
+      row('المتوسط np',f(s.mean))+
+      row('التباين np(1 − p)',f(s.variance))+
+      row('الانحراف المعياري',f(s.sd))+
+      row('متوسط عدد الإخفاقات',f(s.failures))+
+      '</table>';
+  }catch(e){fail('sumout',e);}
+}
+function runTable(){
+  try{
+    var rows=BinomialDistribution.table(num('n4'),num('p4'));
+    var html='<table><tr><th>k</th><th>C(n, k)</th><th>P(X = k)</th><th>P(X ≤ k)</th></tr>';
+    var running=0;
+    for(var i=0;i<rows.length;i++){
+      running+=rows[i].probability;
+      html+='<tr><td class="num">'+rows[i].k+'</td><td class="num">'+rows[i].ways+'</td><td class="num">'+f(rows[i].probability)+'</td><td class="num">'+f(running)+'</td></tr>';
+    }
+    html+='</table>';
+    document.getElementById('tableout').innerHTML=html;
+  }catch(e){fail('tableout',e);}
+}
+</script>
+</html>
